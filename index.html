@@ -209,14 +209,14 @@
         <summary>info</summary>
       <p>MAIN | Sizz 기재언 우재경<br>SUB &nbsp;&nbsp;| Quack_04 백호준</p>
       <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만</p>
-      <p>강박적 계정 운영에 스트레스 받는 편이라</p><p>접률과 트윗 관련으로 계정 편히 사용합니다</p><p>이별 시 특별한 경우가 아니면 재연결 안 합니다</p>
+      <p>강박적 계정 운영에 스트레스 받는 편이라<br>접률과 트윗 관련으로 계정 편히 사용합니다<br>이별 시 특별한 경우가 아니면 재연결 안 합니다</p>
       </details>
 
       <details class="fold" open="">
         <summary>no good</summary>
       <p>배려 깨지면 제 쪽 정리해 주세요<br>저는 1T1D 필수로 필요한 성향입니다</p>
       <p>취미 생활하며 피곤하고 싶지 않아요<br>똑같은 마플 계속 돌리기 X<br>마음에 안 든다고 눈치 주는 행동 X<br>잦은 우리무리얌 트윗 X</p>
-      <p>페어 요소 많이 겹칠 시 이별합니다</p><p>영향 받았다 생각하는 것 X</p><p>괜히 서로 신경쓰게 되는 게 싫음 O</p>
+      <p>페어 요소 많이 겹칠 시 이별합니다<br>영향 받았다 생각하는 것 X<br>괜히 서로 신경쓰게 되는 게 싫음 O</p>
       </details>
 
       <details id="list">
@@ -400,6 +400,13 @@ if (new URLSearchParams(location.search).has('edit')) {
   editables.forEach(b => b.addEventListener('paste', e => {
     e.preventDefault();
     document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  }));
+
+  // 엔터 = 같은 묶음 안에서 줄바꿈(좁은 간격), 시프트+엔터 = 새 묶음(넓은 간격)
+  editables.forEach(b => b.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    document.execCommand(e.shiftKey ? 'insertParagraph' : 'insertLineBreak');
   }));
 
   // (#about, #prompts 같은 창 링크는 편집 중에도 열림)
