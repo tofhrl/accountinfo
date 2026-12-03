@@ -136,6 +136,8 @@
   #editbar #tip { color: #777; padding: 0 4px; }
   .editing .label > .edit-block { outline: 1px dashed #9fba7880; outline-offset: 3px; }
   .editing.move .label > .edit-block { cursor: move; user-select: none; touch-action: none; }
+  #editbar .ask { display: flex; gap: 6px; width: min(90vw, 420px); }
+  #editbar .ask input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; }
   #lockbox { display: none; flex-direction: column; gap: 6px; width: min(90vw, 420px); }
   #lockbox.open { display: flex; }
   #lockbox textarea { font: 13px/1.5 system-ui, sans-serif; height: 30vh; padding: 8px; border: 1px solid #ccd5bf; border-radius: 8px; }
@@ -344,6 +346,19 @@ if (new URLSearchParams(location.search).has('edit')) {
     '</div>';
   document.body.append(bar);
   const tip = bar.querySelector('#tip');
+
+  // 입력창: 브라우저 prompt() 대신 편집 막대 안에 직접 띄움 (prompt를 막는 브라우저가 있음)
+  const ask = (label, value = '', secret = false) => new Promise(done => {
+    bar.querySelector('.ask')?.remove();
+    const f = document.createElement('form');
+    f.className = 'ask';
+    f.innerHTML = '<input><button>확인</button><button type="button">취소</button>';
+    const i = f.querySelector('input');
+    i.placeholder = label; i.value = value; i.type = secret ? 'password' : 'text'; i.autocomplete = 'off';
+    f.onsubmit = e => { e.preventDefault(); f.remove(); done(i.value); };
+    f.querySelector('[type=button]').onclick = () => { f.remove(); done(null); };
+    bar.append(f); i.focus();
+  });
   const editables = [...blocks, document.querySelector('#about .sheet-body')];
 
   let mode;
@@ -392,16 +407,16 @@ if (new URLSearchParams(location.search).has('edit')) {
     const a = e.target.closest('a');
     if (a && !/^#./.test(a.getAttribute('href'))) e.preventDefault();
   });
-  label.addEventListener('dblclick', e => {
+  label.addEventListener('dblclick', async e => {
     const a = e.target.closest('a');
     if (!a || mode !== 'text') return;
-    const u = prompt('링크 주소', a.getAttribute('href'));
+    const u = await ask('링크 주소', a.getAttribute('href'));
     if (u !== null) a.setAttribute('href', u.trim() || '#');
   });
 
   // 테두리 문구·크기
-  bar.querySelector('#rimtxt').onclick = () => {
-    const t = prompt('테두리 문구', rimText.textContent);
+  bar.querySelector('#rimtxt').onclick = async () => {
+    const t = await ask('테두리 문구', rimText.textContent);
     if (t !== null) rimText.textContent = t;
   };
   const rimSize = d => rim.style.fontSize = Math.max(.8, parseFloat(getComputedStyle(rim).fontSize) + d).toFixed(2) + 'px';
@@ -457,11 +472,12 @@ if (new URLSearchParams(location.search).has('edit')) {
   };
 
   // GitHub 연결: 이 브라우저에만 기억됨
-  bar.querySelector('#ghbtn').onclick = () => {
-    const repo = prompt('GitHub 저장소 (예: 아이디/saerok)', '');
+  bar.querySelector('#ghbtn').onclick = async () => {
+    const repo = await ask('GitHub 저장소 (예: 아이디/accountinfo)');
     if (!repo) return;
-    const path = prompt('파일 경로', 'index.html');
-    const token = prompt('GitHub 토큰 (이 브라우저에만 저장돼요)', '');
+    const path = await ask('파일 경로', 'index.html');
+    if (!path) return;
+    const token = await ask('GitHub 토큰 (이 브라우저에만 저장돼요)', '', true);
     if (path && token) { localStorage.setItem('saerok-gh', JSON.stringify({ repo: repo.trim(), path: path.trim(), token: token.trim() })); tip.textContent = 'GitHub 연결됨'; }
   };
 }
