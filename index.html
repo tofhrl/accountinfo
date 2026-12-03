@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saerok · links</title>
+<meta name="description" content="saerok links">
+<style>
+  :root {
+    --ring: #fbfcf8;      /* 라벨 링 (거의 흰색) */
+    --skin: #dcebc0;      /* 사과 껍질 */
+    --line: #b7cf99;      /* 사과 윤곽선 */
+    --accent: #9fba78;    /* 링 위 글씨 · hover */
+    --ink: #5d6853;       /* 본문 글씨 */
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100dvh; display: grid; place-items: center;
+    background: #fff;
+    font-family: "Times New Roman", "Nanum Myeongjo", serif;
+    color: var(--ink);
+  }
+
+  /* ── 흰 레코드판 ── */
+  .disc {
+    width: min(96vw, 680px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center;
+    background:
+      conic-gradient(from 30deg, #fff0 0 10%, #ffffffb0 14%, #fff0 20% 52%, #ffffff90 60%, #fff0 66%),
+      repeating-radial-gradient(circle, #f3f4ef 0 1px, #ebede5 1px 3px);
+    box-shadow: 0 20px 50px #a9b8941f, 0 2px 6px #a9b89426, inset 0 0 0 1px #e3e6db;
+  }
+
+  /* ── 라벨 ── */
+  .label {
+    width: 88%; aspect-ratio: 1; border-radius: 50%; position: relative;
+    container-type: inline-size; overflow: hidden;
+    background: var(--ring);
+    box-shadow: inset 0 0 0 1px #00000008, inset 0 1px 6px #0000000d;
+  }
+  .label > * { position: absolute; z-index: 1; }
+  .label > .art { inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  .hole {
+    left: 50%; top: 50%; width: 3.6cqw; aspect-ratio: 1; border-radius: 50%;
+    translate: -50% -50%; background: #fff; box-shadow: inset 0 1px 2px #8a967a55;
+  }
+
+  /* 글씨 크기는 전부 라벨 폭 기준(cqw) → PC·모바일 비율 동일 */
+  /* --s: 블록별 크기 배율 (편집 모드에서 휠로 조절) */
+  .head { left: 21%; top: 24%; font-size: calc(2.5cqw * var(--s, 1)); line-height: 1.3; letter-spacing: .04em; }
+  .head .stereo { display: block; margin-left: 1.5cqw; }
+  .head h1 { font-size: calc(3.4cqw * var(--s, 1)); font-weight: 400; letter-spacing: .05em; margin-top: 2.6cqw; line-height: 1.3; }
+
+  .tracks {
+    left: 24%; top: 43.5%; width: 24.5%; padding: 0; list-style: none;
+    counter-reset: t; font-size: calc(2.2cqw * var(--s, 1)); line-height: 1.3;
+  }
+  .tracks li { counter-increment: t; display: flex; gap: 1.2cqw; margin-bottom: .35cqw; }
+  .tracks li::before { content: counter(t) "."; min-width: 2.4cqw; text-align: right; }
+  .tracks a { color: inherit; text-decoration: none; text-transform: uppercase; letter-spacing: .04em; }
+  .tracks a small { text-transform: none; font-size: calc(1.9cqw * var(--s, 1)); letter-spacing: .01em; opacity: .75; }
+  .tracks a:hover, .tracks a:focus-visible { color: var(--accent); outline: none; }
+  .tracks a:focus-visible { text-decoration: underline; }
+
+  .info { left: 64%; top: 24%; font-size: calc(1.9cqw * var(--s, 1)); line-height: 1.35; }
+  .info .rpm { font-size: calc(3.2cqw * var(--s, 1)); margin: 1.2cqw 0; }
+  .info .side { font-size: calc(3.2cqw * var(--s, 1)); margin: 2.4cqw 0 1.6cqw; }
+  .credits { left: 53%; top: 72%; font-size: calc(1.9cqw * var(--s, 1)); line-height: 1.35; }
+
+  .rim { inset: 0; width: 100%; height: 100%; fill: var(--accent); font-size: 1.9px; letter-spacing: .06px; pointer-events: none; }
+
+  /* ── 창 (ABOUT / PROMPTS): 주소가 #about, #prompts 일 때 열림 ── */
+  body { overflow: hidden; }
+  .disc { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+  body:has(.sheet:target) .disc { transform: translateY(calc(44dvh + min(48vw, 340px))); }
+  .sheet {
+    position: fixed; left: 50%; top: 47dvh; z-index: 5;
+    width: min(92vw, 440px); height: min(72dvh, 640px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 30px 28px 36px; border: 1px solid #e3ecd2; border-radius: 14px;
+    background: #fffffb; box-shadow: 0 12px 40px #a9b89422;
+    font-size: 13px; line-height: 1.7;
+    opacity: 0; pointer-events: none; translate: -50% calc(-50% - 16px);
+    transition: opacity .5s, translate .6s cubic-bezier(.2, .7, .2, 1);
+  }
+  .sheet:target { opacity: 1; pointer-events: auto; translate: -50% -50%; transition-delay: .25s; }
+  .sheet .close { position: absolute; right: 16px; top: 12px; font-size: 20px; color: var(--accent); text-decoration: none; }
+  .sheet h2 { font-size: 19px; font-weight: 400; letter-spacing: .06em; }
+  .sheet h3 { margin: 22px 0 4px; font-size: 11px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .sheet ul { padding: 0; list-style: none; }
+  .sheet .sub { color: #8a937f; }
+  .sheet .pairs { margin-top: 14px; }
+  .sheet-body p + p { margin-top: 10px; }
+  .sheet details { margin-top: 22px; }
+  .sheet summary {
+    cursor: pointer; list-style: none; width: fit-content;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent);
+  }
+  .sheet summary::-webkit-details-marker { display: none; }
+  .sheet summary::after { content: " ▸"; letter-spacing: 0; }
+  .sheet details[open] summary::after { content: " ▾"; }
+  .sheet details .sub { margin: 6px 0 4px; }
+  .sheet summary + p { margin-top: 4px; }
+  /* 모바일: 창 안 글씨 크게 줄이기 */
+  @media (max-width: 600px) {
+    .sheet { font-size: 11px; line-height: 1.65; padding: 24px 22px 30px; }
+    .sheet h2 { font-size: 16px; }
+    .sheet h3, .sheet summary { font-size: 9.5px; }
+    .sheet input, .sheet button { font-size: 12px; }
+  }
+  .sheet .end { margin-top: 30px; text-align: center; font-style: italic; color: var(--accent); }
+  .sheet form { display: flex; gap: 8px; margin-top: 18px; }
+  .sheet input, .sheet button { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid #dfe9cc; border-radius: 8px; background: #fff; color: var(--ink); }
+  .sheet input { flex: 1; min-width: 0; }
+  .sheet form[hidden] { display: none; }
+  .sheet button { cursor: pointer; }
+  #prompts-msg { margin-top: 8px; font-size: 13px; color: #a08a7a; min-height: 1em; }
+  #prompts-out { margin-top: 18px; white-space: pre-wrap; }
+  #prompts-out .pair { white-space: normal; margin-top: 14px; }
+  .sheet .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .sheet .chip, .sheet .copy { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .sheet .chip { display: inline-flex; align-items: center; gap: 5px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002; }
+  .person { margin-top: 12px; }
+  .person .row { display: flex; justify-content: space-between; align-items: center; }
+  .person pre { margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #f5f8ee; font: inherit; font-size: .92em; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+
+  /* ── 편집 모드 (?edit) ── */
+  #editbar {
+    position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+    padding: 8px 10px; border-radius: 12px; background: #ffffffee; box-shadow: 0 4px 20px #0002;
+    font: 13px system-ui, sans-serif; color: #333; max-width: 96vw;
+  }
+  #editbar button { font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; background: #fff; cursor: pointer; }
+  #editbar button.on { background: #e3efcf; border-color: #9fba78; }
+  #editbar #tip { color: #777; padding: 0 4px; }
+  .editing .label > .edit-block { outline: 1px dashed #9fba7880; outline-offset: 3px; }
+  .editing.move .label > .edit-block { cursor: move; user-select: none; touch-action: none; }
+  #lockbox { display: none; flex-direction: column; gap: 6px; width: min(90vw, 420px); }
+  #lockbox.open { display: flex; }
+  #lockbox textarea { font: 13px/1.5 system-ui, sans-serif; height: 30vh; padding: 8px; border: 1px solid #ccd5bf; border-radius: 8px; }
+  #lockbox input { font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <div class="disc">
+    <main class="label">
+      <svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="flesh" cx="50%" cy="52%" r="55%">
+            <stop offset="0" stop-color="#fffffb"></stop><stop offset=".8" stop-color="#fbfcf3"></stop><stop offset="1" stop-color="#f0f6e0"></stop>
+          </radialGradient>
+        </defs>
+        <g transform="translate(50 51) scale(.9) translate(-50 -50)" stroke="var(--line)" stroke-linecap="round" stroke-linejoin="round">
+          <!-- 껍질 -->
+          <path d="M50 17C44 10 33 8 24 12C11 18 5 32 6 48C7 67 18 83 32 89C40 92 46 90 50 88C54 90 60 92 68 89C82 83 93 67 94 48C95 32 89 18 76 12C67 8 56 10 50 17Z" fill="var(--skin)" stroke-width=".3"></path>
+          <!-- 과육 -->
+          <path d="M50 19.5C44.5 13 34 11 25.5 14.5C13.5 20 8 33 9 48C10 65.5 20 80.5 33 86C40.5 89 46 87.5 50 85.5C54 87.5 59.5 89 67 86C80 80.5 90 65.5 91 48C92 33 86.5 20 74.5 14.5C66 11 55.5 13 50 19.5Z" fill="url(#flesh)" stroke-width=".18" opacity=".95"></path>
+          <!-- 꼭지 -->
+          <path d="M49.4 19C49.3 13 48.6 7.5 47 4L48.9 3.4C50.6 7 51 13 50.8 19Z" fill="#c9b89a" stroke="none"></path>
+          <!-- 꽃받침 -->
+          <path d="M48 87.5l.9-2.6 1.1 1.6 1.1-1.6.9 2.6Z" fill="#cdbf9f" stroke="none"></path>
+        </g>
+      </svg>
+
+      <div class="head" style="left: 22%; top: 24%;"><span class="stereo">STEREO</span><h1>SAEROK<br>ever anew</h1></div>
+
+      <!-- 여기만 고치면 됨: href / 제목 / 작은 글씨 -->
+      <ol class="tracks" style="left: 23.8%; top: 41.4%;">
+        <li><a href="#about">About Saerok</a></li>
+        <li><a href="#prompts">Prompts</a></li>
+        <li><a href="#">Is there Aeon? <small>(Ki Jaeeon with Seo Yeongwon)</small></a></li>
+        <li><a href="#">Tealdhaze <small>(Woo Jaekyung with Kang Seohae)</small></a></li>
+        <li><a href="#">Blue Apropos <small>(Baek Hojun with Yang Haneul)</small></a></li>
+      </ol>
+
+      <div class="info" style="left: 63.1%; top: 24.1%;">
+        Grown in Saerok
+        <div class="rpm">33⅓</div>
+        A Saerok<br>Record<br><br>
+        A Fresh-Leaf<br>Recording<br><br>
+        SRK 0001<br>(NEW 365)
+        <div class="side">Side One</div>
+        ℗ 2026 Saerok<br>Stories kept<br>&amp; replayed.
+      </div>
+
+      <div class="credits">Found at saerok.me<br>Played on repeat,<br>with love.</div>
+
+      <svg class="rim" viewBox="0 0 100 100" aria-hidden="true">
+        <path id="r" d="M6.53 38.35A45 45 0 1 0 93.47 38.35" fill="none"></path>
+        <text><textPath href="#r" startOffset="50%" text-anchor="middle">ALL RIGHTS OF THE OWNER RESERVED · SAEROK.ME · FRESH AS NEW LEAVES · UNAUTHORISED SKIPPING OF THIS RECORD PROHIBITED</textPath></text>
+      </svg>
+      <span class="hole"></span>
+    </main>
+  </div>
+
+  <!-- ABOUT 창 -->
+  <section class="sheet" id="about">
+    <a class="close" href="#" aria-label="닫기">×</a>
+    <div class="sheet-body">
+      <h2>saerok</h2>
+
+      <details class="fold" open>
+        <summary>info</summary>
+      <p>MAIN | Sizz 기재언 우재경<br>SUB &nbsp;&nbsp;| Quack_04 백호준</p>
+      <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만</p>
+      <p>계정은 편히 쓰고 자주 트청합니다<br>특별한 경우가 아니면 재연결 안 합니다</p>
+      </details>
+
+      <details class="fold" open>
+        <summary>no good</summary>
+      <p>배려 깨지면 제 쪽 정리해 주세요<br>저는 1T1D 필수로 필요한 성향입니다</p>
+      <p>이 계정에서 웬만하면 피곤하고 싶지 않아요<br>똑같은 마플 계속 돌리거나<br>마음에 안 든다고 눈치 주는 행동 싫습니다<br>우리무리얌 트윗도 잦으면 이별합니다</p>
+      <p>페어 요소도 너무 많이 겹치면 이별합니다<br>괜히 서로 신경쓰게 되는 게 싫어요</p>
+      </details>
+
+      <details id="list">
+        <summary>list</summary>
+        <p class="sub">꼭 아래까지 스크롤해서 확인해 주세요!</p>
+        <ul>
+          <li>@0104 - 디올, 블랑</li>
+          <li>@47minutes - 고양이어디세요</li>
+          <li>@Bubu - 블레이크</li>
+          <li>@cherrymango - 바이브, 밴스, 블루, 산타, 신드롬, 에덴, 카토, 퓨어, 휴고</li>
+          <li>@hearts - 단</li>
+          <li>@kit - 서미르</li>
+          <li>@MEOMMEO - 헌터</li>
+          <li>@NERO_ - 리온</li>
+          <li>@ohnyu - 차재현</li>
+          <li>@qwerty - 7, 9</li>
+          <li>@RidG - 사울</li>
+          <li>@Sizz - 류이든, 서해영, 차기주</li>
+          <li>@sugar - 시라이시 미오</li>
+          <li>@surfboard - 카일</li>
+          <li>@toyoman &amp; miyaman - 에테르, 캐리온</li>
+          <li>@vanillamilk - 코어</li>
+        </ul>
+      </details>
+
+      <p class="end">Evergreen, Every Day, Forever!</p>
+    </div>
+  </section>
+
+  <!-- PROMPTS 창: 내용은 암호로 암호화되어 아래 prompts-data 에만 들어 있음 -->
+  <section class="sheet" id="prompts">
+    <a class="close" href="#" aria-label="닫기">×</a>
+    <h2>prompts</h2>
+    <form id="prompts-form">
+      <input type="password" id="prompts-pw" placeholder="암호" autocomplete="off" aria-label="암호">
+      <button>열기</button>
+    </form>
+    <p id="prompts-msg"></p>
+    <div id="prompts-out"></div>
+  </section>
+  <script type="application/json" id="prompts-data">{"s":"MkJD+NWhsPNjG2JZFXTQDQ==","i":"vlS1gzj5ciMLyLFy","c":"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"}</script>
+
+<script>
+// ── 암호화 (AES-GCM, 키는 암호에서 PBKDF2로 만듦) ──
+const enc = new TextEncoder(), dec = new TextDecoder();
+const toB64 = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lockText(text, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveKey(pw, salt), enc.encode(text));
+  return JSON.stringify({ s: toB64(salt), i: toB64(iv), c: toB64(new Uint8Array(c)) });
+}
+async function unlockText(json, pw) {
+  const { s, i, c } = JSON.parse(json);
+  const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(i) }, await deriveKey(pw, fromB64(s)), fromB64(c));
+  return dec.decode(p);
+}
+
+// LIST 펼치면 INFO·NO GOOD 접기, LIST 접으면 다시 펼치기
+const list = document.getElementById('list');
+list.addEventListener('toggle', () => document.querySelectorAll('#about .fold').forEach(d => d.open = !list.open));
+
+// 풀린 내용 그리기: 페어별 토글 + 컬러칩(눌러서 색코드 복사) + 사람별 복사 버튼
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const copyBtn = (label, value) => {
+  const b = el('button', label === '복사' ? 'copy' : 'chip', label);
+  b.type = 'button';
+  b.onclick = async () => { await navigator.clipboard.writeText(value); const t = b.lastChild.textContent; b.lastChild.textContent = '복사됨'; setTimeout(() => b.lastChild.textContent = t, 1000); };
+  return b;
+};
+function renderPrompts(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { pOut.textContent = text; return; }
+  pOut.replaceChildren(...data.map(g => {
+    const d = el('details', 'pair'); d.name = 'pair';
+    d.append(el('summary', '', g.pair));
+    const chips = el('div', 'chips');
+    g.colors.forEach(c => { const b = copyBtn(c, c); const i = el('i'); i.style.background = c; b.prepend(i); chips.append(b); });
+    d.append(chips);
+    g.people.forEach(p => {
+      const box = el('div', 'person'), row = el('div', 'row');
+      row.append(el('span', '', p.name), copyBtn('복사', p.text));
+      box.append(row, el('pre', '', p.text));
+      d.append(box);
+    });
+    return d;
+  }));
+}
+
+// PROMPTS 열기
+const pData = document.getElementById('prompts-data');
+const pMsg = document.getElementById('prompts-msg');
+const pOut = document.getElementById('prompts-out');
+document.getElementById('prompts-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!pData.textContent.trim()) { pMsg.textContent = '아직 잠긴 내용이 없어요.'; return; }
+  pMsg.textContent = '여는 중…';
+  try {
+    renderPrompts(await unlockText(pData.textContent, document.getElementById('prompts-pw').value));
+    pMsg.textContent = '';
+    e.target.hidden = true;
+  } catch { pMsg.textContent = '암호가 달라요.'; }
+});
+</script>
+
+<script>
+// 편집 모드: 주소 뒤에 ?edit 를 붙여 열면 켜짐. 방문자에겐 안 보임.
+if (new URLSearchParams(location.search).has('edit')) {
+  const label = document.querySelector('.label');
+  const rim = document.querySelector('.rim');
+  const rimText = rim.querySelector('textPath');
+  const blocks = [...label.querySelectorAll('.head, .tracks, .info, .credits')];
+  blocks.forEach(b => b.classList.add('edit-block'));
+
+  const bar = document.createElement('div');
+  bar.id = 'editbar';
+  bar.innerHTML =
+    '<button data-m="move">이동·크기</button><button data-m="text">글씨 수정</button>' +
+    '<button id="rimtxt">테두리 문구</button><button id="rimminus">테두리 −</button><button id="rimplus">테두리 +</button>' +
+    '<button id="lockbtn">프롬프트 잠금</button><button id="ghbtn">GitHub 연결</button><button id="save">저장</button><span id="tip"></span>' +
+    '<div id="lockbox">' +
+    '<textarea id="lock-text" placeholder="프롬프트 내용 (저장 파일엔 암호화된 글자만 들어가요)"></textarea>' +
+    '<input type="password" id="lock-pw" placeholder="암호" autocomplete="new-password">' +
+    '<div><button id="lock-load">기존 내용 불러오기</button> <button id="lock-do">잠그기</button> <span id="lock-msg"></span></div>' +
+    '</div>';
+  document.body.append(bar);
+  const tip = bar.querySelector('#tip');
+  const editables = [...blocks, document.querySelector('#about .sheet-body')];
+
+  let mode;
+  const setMode = m => {
+    mode = m;
+    document.body.className = 'editing ' + m;
+    editables.forEach(b => m === 'text' ? b.setAttribute('contenteditable', '') : b.removeAttribute('contenteditable'));
+    bar.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+    tip.textContent = m === 'move' ? '드래그 = 위치 · 휠 = 크기' : '클릭해서 글씨 수정 · 링크 더블클릭 = 주소 변경';
+  };
+  bar.querySelectorAll('[data-m]').forEach(x => x.onclick = () => setMode(x.dataset.m));
+  setMode('move');
+
+  // 드래그로 위치 이동 (라벨 기준 %)
+  blocks.forEach(b => {
+    b.addEventListener('pointerdown', e => {
+      if (mode !== 'move') return;
+      e.preventDefault();
+      const L = label.getBoundingClientRect(), r = b.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = ev => {
+        b.style.left = ((ev.clientX - dx - L.left) / L.width * 100).toFixed(1) + '%';
+        b.style.top = ((ev.clientY - dy - L.top) / L.height * 100).toFixed(1) + '%';
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', () => removeEventListener('pointermove', move), { once: true });
+    });
+    // 휠로 크기 조절
+    b.addEventListener('wheel', e => {
+      if (mode !== 'move') return;
+      e.preventDefault();
+      const s = (parseFloat(b.style.getPropertyValue('--s')) || 1) + (e.deltaY < 0 ? .03 : -.03);
+      b.style.setProperty('--s', Math.max(.3, s).toFixed(2));
+    }, { passive: false });
+  });
+
+  // 편집 중엔 링크 이동 막기, 더블클릭으로 주소 변경
+  // 붙여넣기는 글자만 (다른 앱의 글꼴·색이 딸려 오지 않게)
+  editables.forEach(b => b.addEventListener('paste', e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  }));
+
+  // (#about, #prompts 같은 창 링크는 편집 중에도 열림)
+  label.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (a && !/^#./.test(a.getAttribute('href'))) e.preventDefault();
+  });
+  label.addEventListener('dblclick', e => {
+    const a = e.target.closest('a');
+    if (!a || mode !== 'text') return;
+    const u = prompt('링크 주소', a.getAttribute('href'));
+    if (u !== null) a.setAttribute('href', u.trim() || '#');
+  });
+
+  // 테두리 문구·크기
+  bar.querySelector('#rimtxt').onclick = () => {
+    const t = prompt('테두리 문구', rimText.textContent);
+    if (t !== null) rimText.textContent = t;
+  };
+  const rimSize = d => rim.style.fontSize = Math.max(.8, parseFloat(getComputedStyle(rim).fontSize) + d).toFixed(2) + 'px';
+  bar.querySelector('#rimminus').onclick = () => rimSize(-.1);
+  bar.querySelector('#rimplus').onclick = () => rimSize(.1);
+
+  // 프롬프트 잠금: 평문은 이 창에만 있고, 파일엔 암호문만 저장됨
+  const lockMsg = bar.querySelector('#lock-msg');
+  bar.querySelector('#lockbtn').onclick = () => bar.querySelector('#lockbox').classList.toggle('open');
+  bar.querySelector('#lock-load').onclick = async () => {
+    if (!pData.textContent.trim()) { lockMsg.textContent = '잠긴 내용이 없어요'; return; }
+    try { bar.querySelector('#lock-text').value = await unlockText(pData.textContent, bar.querySelector('#lock-pw').value); lockMsg.textContent = '불러옴'; }
+    catch { lockMsg.textContent = '암호가 달라요'; }
+  };
+  bar.querySelector('#lock-do').onclick = async () => {
+    const pw = bar.querySelector('#lock-pw').value;
+    if (pw.length < 4) { lockMsg.textContent = '암호는 4자 이상'; return; }
+    pData.textContent = await lockText(bar.querySelector('#lock-text').value, pw);
+    lockMsg.textContent = '잠갔어요 · 저장을 눌러야 파일에 들어가요';
+  };
+
+  // 저장: 편집 도구를 뺀 index.html 다운로드
+  bar.querySelector('#save').onclick = async () => {
+    const doc = document.documentElement.cloneNode(true);
+    doc.querySelector('#editbar').remove();
+    // 열어 본 프롬프트 내용이 파일에 남지 않게 초기화
+    doc.querySelector('#prompts-out').textContent = '';
+    doc.querySelector('#prompts-msg').textContent = '';
+    doc.querySelector('#prompts-form').removeAttribute('hidden');
+    doc.querySelector('#prompts-pw').removeAttribute('value');
+    doc.querySelector('body').removeAttribute('class');
+    doc.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+    doc.querySelectorAll('.edit-block').forEach(x => { x.classList.remove('edit-block'); if (!x.className) x.removeAttribute('class'); });
+    doc.querySelector('#list').removeAttribute('open');
+    doc.querySelectorAll('#about .fold').forEach(d => d.setAttribute('open', ''));
+    const html = '<!doctype html>\n' + doc.outerHTML;
+
+    // GitHub 연결돼 있으면 사이트에 바로 저장, 아니면 파일 다운로드
+    const gh = JSON.parse(localStorage.getItem('saerok-gh') || 'null');
+    if (!gh) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      a.download = 'index.html';
+      a.click();
+      return;
+    }
+    tip.textContent = '사이트에 저장하는 중…';
+    const url = `https://api.github.com/repos/${gh.repo}/contents/${gh.path}`;
+    const headers = { Authorization: `Bearer ${gh.token}`, Accept: 'application/vnd.github+json' };
+    const cur = await fetch(url, { headers }).then(r => r.ok ? r.json() : {});
+    const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message: 'edit', content: toB64(enc.encode(html)), sha: cur.sha }) });
+    tip.textContent = res.ok ? '저장됨 · 1~2분 뒤 사이트에 반영돼요' : `저장 실패 (${res.status}) · GitHub 연결을 확인해 주세요`;
+  };
+
+  // GitHub 연결: 이 브라우저에만 기억됨
+  bar.querySelector('#ghbtn').onclick = () => {
+    const repo = prompt('GitHub 저장소 (예: 아이디/saerok)', '');
+    if (!repo) return;
+    const path = prompt('파일 경로', 'index.html');
+    const token = prompt('GitHub 토큰 (이 브라우저에만 저장돼요)', '');
+    if (path && token) { localStorage.setItem('saerok-gh', JSON.stringify({ repo: repo.trim(), path: path.trim(), token: token.trim() })); tip.textContent = 'GitHub 연결됨'; }
+  };
+}
+</script>
+
+
+</body></html>
