@@ -102,6 +102,9 @@
   .sheet summary + p { margin-top: 4px; }
   /* LIST 펼치면 INFO·NO GOOD 숨김 */
   .sheet-body:has(#list[open]) .intro { display: none; }
+  #list:not([open]) { display: none; }  /* 닫혀 있을 땐 LIST 제목도 숨김, 본문 '리스트' 링크로 엶 */
+  .to-list { color: inherit; opacity: .55; text-decoration: underline; text-underline-offset: 2px; }
+  .to-list:hover { opacity: .8; }
   #list ul { margin-top: 8px; }
   #list li { display: grid; grid-template-columns: 36% 1fr; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid #edf2e3; }
   #list li:first-child { border-top: 0; }
@@ -214,7 +217,7 @@
       <div class="intro">
         <h3>info</h3>
       <p>MAIN | Sizz 기재언 우재경<br>SUB &nbsp;&nbsp;| Quack_04 백호준</p>
-      <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만 리스트</p>
+      <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만 <a class="to-list" href="#list">리스트</a></p>
       <p>강박적 계정 운영에 스트레스 받는 편이라<br>접률과 트윗 관련으로 계정 편히 사용합니다<br>이별 시 특별한 경우가 아니면 재연결 안 합니다</p>
 
         <h3>no good</h3>
@@ -307,6 +310,15 @@ function renderPrompts(text) {
     return d;
   }));
 }
+
+// 본문의 '리스트' 링크 → LIST 펼치기 (주소는 안 바꿈: 바꾸면 ABOUT 창이 닫힘)
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.to-list');
+  if (!a) return;
+  e.preventDefault();
+  document.getElementById('list').open = true;
+  document.getElementById('about').scrollTop = 0;
+});
 
 // PROMPTS 열기
 const pData = document.getElementById('prompts-data');
