@@ -103,6 +103,7 @@
   /* LIST 펼치면 INFO·NO GOOD 숨김 */
   .sheet-body:has(#list[open]) .intro { display: none; }
   #list:not([open]) { display: none; }  /* 닫혀 있을 땐 LIST 제목도 숨김, 본문 '리스트' 링크로 엶 */
+  .sheet .lbl { display: inline-block; width: 2.95em; }  /* MAIN·SUB 뒤 | 위치 맞춤 */
   .to-list { color: inherit; opacity: .55; text-decoration: underline; text-underline-offset: 2px; }
   .to-list:hover { opacity: .8; }
   #list ul { margin-top: 8px; }
@@ -216,7 +217,7 @@
 
       <div class="intro">
         <h3>info</h3>
-      <p>MAIN | Sizz 기재언 우재경<br>SUB &nbsp;&nbsp;| Quack_04 백호준</p>
+      <p><span class="lbl">MAIN</span>| Sizz 기재언 우재경<br><span class="lbl">SUB</span>| Quack_04 백호준</p>
       <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만 <a class="to-list" href="#list">리스트</a></p>
       <p>강박적 계정 운영에 스트레스 받는 편이라<br>접률과 트윗 관련으로 계정 편히 사용합니다<br>이별 시 특별한 경우가 아니면 재연결 안 합니다</p>
 
