@@ -103,9 +103,9 @@
   /* LIST 펼치면 INFO·NO GOOD 숨김 */
   .sheet-body:has(#list[open]) .intro { display: none; }
   #list ul { margin-top: 8px; }
-  #list li { padding: 7px 0; border-top: 1px solid #edf2e3; }
+  #list li { display: grid; grid-template-columns: 36% 1fr; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid #edf2e3; }
   #list li:first-child { border-top: 0; }
-  #list .h { display: block; font-size: .85em; letter-spacing: .02em; color: var(--accent); }
+  #list .h { font-size: .85em; letter-spacing: .02em; color: var(--accent); overflow-wrap: anywhere; }
   /* 모바일: 창 안 글씨 크게 줄이기 */
   @media (max-width: 600px) {
     .sheet { font-size: 11px; line-height: 1.65; padding: 24px 22px 30px; }
