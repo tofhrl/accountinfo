@@ -135,6 +135,16 @@
   .person pre { margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #f5f8ee; font: inherit; font-size: .92em; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
   /* ── 편집 모드 (?edit) ── */
+  /* ── BGM 버튼 (오른쪽 아래) ── */
+  #bgm-btn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 6;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    background: #fffffb; color: var(--accent); font-size: 11px; cursor: pointer;
+    box-shadow: 0 2px 8px #a9b89422;
+  }
+  #bgm-btn:hover { color: var(--ink); }
+  #bgm-wrap { position: fixed; left: -400px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
+
   #editbar {
     position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 10;
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
@@ -208,6 +218,10 @@
       <span class="hole"></span>
     </main>
   </div>
+
+  <!-- BGM: 유튜브 영상 소리만 재생 (영상은 화면 밖에 숨김) -->
+  <button id="bgm-btn" type="button" aria-label="배경음악 재생">▶</button>
+  <div id="bgm-wrap" aria-hidden="true"><div id="bgm"></div></div>
 
   <!-- ABOUT 창 -->
   <section class="sheet" id="about">
@@ -309,6 +323,27 @@ function renderPrompts(text) {
     return d;
   }));
 }
+
+// BGM: 바꾸려면 아래 영상 ID만 교체 (youtu.be/여기부분)
+const BGM_ID = '-SI7zto4r20';
+const bgmBtn = document.getElementById('bgm-btn');
+let bgm;
+const setBgmBtn = on => { bgmBtn.textContent = on ? '❚❚' : '▶'; bgmBtn.setAttribute('aria-label', on ? '배경음악 멈춤' : '배경음악 재생'); };
+window.onYouTubeIframeAPIReady = () => {
+  bgm = new YT.Player('bgm', {
+    host: 'https://www.youtube-nocookie.com', width: 200, height: 200, videoId: BGM_ID,
+    playerVars: { loop: 1, playlist: BGM_ID, controls: 0, playsinline: 1 },
+    events: { onStateChange: e => setBgmBtn(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) },
+  });
+};
+// 휴대폰은 '누른 그 순간'에 재생해야 해서 플레이어를 미리 불러 둠
+document.head.append(Object.assign(document.createElement('script'), { src: 'https://www.youtube.com/iframe_api' }));
+bgmBtn.onclick = () => {
+  if (!bgm?.getPlayerState) return;
+  const playing = bgm.getPlayerState() === YT.PlayerState.PLAYING;
+  playing ? bgm.pauseVideo() : bgm.playVideo();
+  setBgmBtn(!playing);
+};
 
 // 본문의 '리스트' 링크 → LIST 펼치기 (주소는 안 바꿈: 바꾸면 ABOUT 창이 닫힘)
 document.addEventListener('click', e => {
@@ -469,6 +504,11 @@ if (new URLSearchParams(location.search).has('edit')) {
     doc.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
     doc.querySelectorAll('.edit-block').forEach(x => { x.classList.remove('edit-block'); if (!x.className) x.removeAttribute('class'); });
     doc.querySelector('#list').removeAttribute('open');
+    // BGM 플레이어가 페이지에 끼워 넣은 것들 되돌리기
+    doc.querySelector('#bgm-wrap').innerHTML = '<div id="bgm"></div>';
+    doc.querySelectorAll('script[src*="youtube"]').forEach(x => x.remove());
+    doc.querySelector('#bgm-btn').textContent = '▶';
+    doc.querySelector('#bgm-btn').setAttribute('aria-label', '배경음악 재생');
     const html = '<!doctype html>\n' + doc.outerHTML;
 
     // GitHub 연결돼 있으면 사이트에 바로 저장, 아니면 파일 다운로드
