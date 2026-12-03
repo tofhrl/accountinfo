@@ -100,6 +100,12 @@
   .sheet details[open] summary::after { content: " ▾"; }
   .sheet details .sub { margin: 6px 0 4px; }
   .sheet summary + p { margin-top: 4px; }
+  /* LIST 펼치면 INFO·NO GOOD 숨김 */
+  .sheet-body:has(#list[open]) .intro { display: none; }
+  #list ul { margin-top: 8px; }
+  #list li { padding: 7px 0; border-top: 1px solid #edf2e3; }
+  #list li:first-child { border-top: 0; }
+  #list .h { display: block; font-size: .85em; letter-spacing: .02em; color: var(--accent); }
   /* 모바일: 창 안 글씨 크게 줄이기 */
   @media (max-width: 600px) {
     .sheet { font-size: 11px; line-height: 1.65; padding: 24px 22px 30px; }
@@ -205,37 +211,35 @@
     <div class="sheet-body">
       <h2>saerok</h2>
 
-      <details class="fold" open="">
-        <summary>info</summary>
+      <div class="intro">
+        <h3>info</h3>
       <p>MAIN | Sizz 기재언 우재경<br>SUB &nbsp;&nbsp;| Quack_04 백호준</p>
       <p>상호 1T1D 소수계 지향<br>실질 인원 25명 미만</p>
       <p>강박적 계정 운영에 스트레스 받는 편이라<br>접률과 트윗 관련으로 계정 편히 사용합니다<br>이별 시 특별한 경우가 아니면 재연결 안 합니다</p>
-      </details>
 
-      <details class="fold" open="">
-        <summary>no good</summary>
+        <h3>no good</h3>
       <p>배려 깨지면 제 쪽 정리해 주세요<br>저는 1T1D 필수로 필요한 성향입니다</p>
       <p>취미 생활하며 피곤하고 싶지 않아요<br>똑같은 마플 계속 돌리기 X<br>마음에 안 든다고 눈치 주는 행동 X<br>잦은 우리무리얌 트윗 X</p>
       <p>페어 요소 많이 겹칠 시 이별합니다<br>영향 받았다 생각하는 것 X<br>괜히 서로 신경쓰게 되는 게 싫음 O</p>
-      </details>
+      </div>
 
       <details id="list">
         <summary>list</summary>
         <ul>
-          <li>@0104 디올, 블랑</li>
-          <li>@47minutes 고양이어디세요</li>
-          <li>@Bubu 블레이크</li>
-          <li>@cherrymango 바이브, 밴스, 블루, 산타, 신드롬, 에덴, 카토, 퓨어, 휴고</li>
-          <li>@hearts 단</li>
-          <li>@MEOMMEO 헌터</li>
-          <li>@NERO_ 리온</li>
-          <li>@ohnyu 차재현</li>
-          <li>@qwerty 2, 7, 9</li>
-          <li>@RidG 사울</li>
-          <li>@Sizz 류이든, 서해영, 차기주</li>
-          <li>@surfboard 카일</li>
-          <li>@toyoman &amp; miyaman 스펙터, 에테르</li>
-          <li>@vanillamilk 코어</li>
+          <li><span class="h">@0104</span>디올, 블랑</li>
+          <li><span class="h">@47minutes</span>고양이어디세요</li>
+          <li><span class="h">@Bubu</span>블레이크</li>
+          <li><span class="h">@cherrymango</span>바이브, 밴스, 블루, 산타, 신드롬, 에덴, 카토, 퓨어, 휴고</li>
+          <li><span class="h">@hearts</span>단</li>
+          <li><span class="h">@MEOMMEO</span>헌터</li>
+          <li><span class="h">@NERO_</span>리온</li>
+          <li><span class="h">@ohnyu</span>차재현</li>
+          <li><span class="h">@qwerty</span>2, 7, 9</li>
+          <li><span class="h">@RidG</span>사울</li>
+          <li><span class="h">@Sizz</span>류이든, 서해영, 차기주</li>
+          <li><span class="h">@surfboard</span>카일</li>
+          <li><span class="h">@toyoman &amp; miyaman</span>스펙터, 에테르</li>
+          <li><span class="h">@vanillamilk</span>코어</li>
         </ul>
       </details>
 
@@ -276,10 +280,6 @@ async function unlockText(json, pw) {
   const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(i) }, await deriveKey(pw, fromB64(s)), fromB64(c));
   return dec.decode(p);
 }
-
-// LIST 펼치면 INFO·NO GOOD 접기, LIST 접으면 다시 펼치기
-const list = document.getElementById('list');
-list.addEventListener('toggle', () => document.querySelectorAll('#about .fold').forEach(d => d.open = !list.open));
 
 // 풀린 내용 그리기: 페어별 토글 + 컬러칩(눌러서 색코드 복사) + 사람별 복사 버튼
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -458,7 +458,6 @@ if (new URLSearchParams(location.search).has('edit')) {
     doc.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
     doc.querySelectorAll('.edit-block').forEach(x => { x.classList.remove('edit-block'); if (!x.className) x.removeAttribute('class'); });
     doc.querySelector('#list').removeAttribute('open');
-    doc.querySelectorAll('#about .fold').forEach(d => d.setAttribute('open', ''));
     const html = '<!doctype html>\n' + doc.outerHTML;
 
     // GitHub 연결돼 있으면 사이트에 바로 저장, 아니면 파일 다운로드
