@@ -118,6 +118,9 @@
   /* LIST 펼치면 INFO·NO GOOD 숨김 */
   .sheet-body:has(#list[open]) .intro { display: none; }
   #list:not([open]) { display: none; }  /* 닫혀 있을 땐 LIST 제목도 숨김, 본문 '리스트' 링크로 엶 */
+  #list summary { text-decoration: underline; text-underline-offset: 3px; }  /* LIST: 토글 표시 대신 링크처럼 밑줄 */
+  #list summary::after { content: none; }
+  #list summary:hover { opacity: .7; }
   .sheet .lbl { display: inline-block; width: 2.95em; }  /* MAIN·SUB 뒤 | 위치 맞춤 */
   .to-list { color: inherit; opacity: .55; text-decoration: underline; text-underline-offset: 2px; }
   .to-list:hover { opacity: .8; }
