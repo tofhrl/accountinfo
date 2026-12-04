@@ -132,7 +132,9 @@
     .sheet h3, .sheet summary { font-size: 9.5px; }
     .sheet input, .sheet button { font-size: 12px; }
   }
-  .sheet .end { margin-top: 30px; text-align: center; font-style: italic; color: var(--accent); }
+  /* 맺음말(Evergreen…)은 창 맨 아래에 붙임 */
+  #about .sheet-body { min-height: 100%; display: flex; flex-direction: column; }
+  .sheet .end { margin-top: auto; padding-top: 30px; text-align: center; font-style: italic; color: var(--accent); }
   .sheet form { display: flex; gap: 8px; margin-top: 18px; }
   .sheet input, .sheet button { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid #dfe9cc; border-radius: 8px; background: #fff; color: var(--ink); }
   .sheet input { flex: 1; min-width: 0; }
