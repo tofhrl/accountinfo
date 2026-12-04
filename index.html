@@ -131,6 +131,7 @@
   /* 모바일: 창 안 글씨 크게 줄이기 */
   @media (max-width: 600px) {
     .sheet { font-size: 11px; line-height: 1.65; padding: 24px 22px 30px; }
+    .sheet { height: auto; max-height: 86dvh; }  /* 폰: 창 높이 = 내용 높이 (리스트처럼 길 때만 스크롤) */
     .sheet h2 { font-size: 16px; }
     .sheet h3, .sheet summary { font-size: 9.5px; }
     .sheet input, .sheet button { font-size: 12px; }
