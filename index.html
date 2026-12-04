@@ -87,6 +87,7 @@
   @media (max-width: 600px) { body::after { background-size: 72px 72px, auto; } }  /* 폰: 별 간격 촘촘히 */
   .disc { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
   body:has(.sheet:target) .disc { transform: translateY(calc(44dvh + min(48vw, 340px))); }
+  @media (max-width: 600px) { body:has(.sheet:target) .disc { transform: translateY(110dvh); } }  /* 폰: 창 열리면 시디는 화면 밖으로 */
   .sheet {
     position: fixed; left: 50%; top: 47dvh; z-index: 5;
     width: min(92vw, 440px); height: min(72dvh, 640px); overflow-y: auto; overscroll-behavior: contain;
