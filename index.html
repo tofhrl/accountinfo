@@ -15,7 +15,7 @@
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100dvh; display: grid; place-items: center;
-    background: #fff;
+    background: #e4e9e4;
     font-family: "Times New Roman", "Nanum Myeongjo", serif;
     color: var(--ink);
   }
@@ -71,6 +71,20 @@
 
   /* ── 창 (ABOUT / PROMPTS): 주소가 #about, #prompts 일 때 열림 ── */
   body { overflow: hidden; }
+
+  /* ── 배경: 흐린 초록 풍경(bg.png) + 우윳빛 한 겹 + 별 무늬 ── */
+  body::before {
+    content: ""; position: fixed; inset: -80px; z-index: -2;
+    background: url(bg.png) center 70% / cover;
+    filter: blur(48px) saturate(.85);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27140%27%20height=%27140%27%20fill=%27%23fff%27%3E%3Cpolygon%20points=%2735.0,28.5%2036.6,32.7%2041.2,33.0%2037.7,35.9%2038.8,40.3%2035.0,37.8%2031.2,40.3%2032.3,35.9%2028.8,33.0%2033.4,32.7%27/%3E%3Cpolygon%20points=%27105.0,98.5%20106.6,102.7%20111.2,103.0%20107.7,105.9%20108.8,110.3%20105.0,107.8%20101.2,110.3%20102.3,105.9%2098.8,103.0%20103.4,102.7%27/%3E%3C/svg%3E") 0 0 / 110px 110px,
+      linear-gradient(#ffffff59, #ffffff59);   /* 우윳빛: 끝 두 자리(59)가 진하기 */
+  }
+  @media (max-width: 600px) { body::after { background-size: 72px 72px, auto; } }  /* 폰: 별 간격 촘촘히 */
   .disc { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
   body:has(.sheet:target) .disc { transform: translateY(calc(44dvh + min(48vw, 340px))); }
   .sheet {
