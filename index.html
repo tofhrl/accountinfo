@@ -116,7 +116,8 @@
   .sheet details .sub { margin: 6px 0 4px; }
   .sheet summary + p { margin-top: 4px; }
   /* LIST 펼치면 INFO·NO GOOD 숨김 */
-  .sheet-body:has(#list[open]) .intro { display: none; }
+  .sheet-body:has(#list[open]) .intro,
+  .sheet-body:has(#list[open]) .end { display: none; }  /* 리스트 볼 땐 맺음말도 숨김 */
   #list:not([open]) { display: none; }  /* 닫혀 있을 땐 LIST 제목도 숨김, 본문 '리스트' 링크로 엶 */
   #list summary { text-decoration: underline; text-underline-offset: 3px; }  /* LIST: 토글 표시 대신 링크처럼 밑줄 */
   #list summary::after { content: none; }
@@ -330,15 +331,30 @@ function renderPrompts(text) {
 }
 
 // BGM: 바꾸려면 아래 영상 ID만 교체 (youtu.be/여기부분)
-const BGM_ID = '-SI7zto4r20';
+const BGM_ID = 'wKXLo5gWwyM';
+const BGM_START = 0;   // 몇 초부터 틀지 (반복할 때도 여기로 돌아감)
 const bgmBtn = document.getElementById('bgm-btn');
-let bgm;
+let bgm, bgmStarted = false;
 const setBgmBtn = on => { bgmBtn.textContent = on ? '❚❚' : '▶'; bgmBtn.setAttribute('aria-label', on ? '배경음악 멈춤' : '배경음악 재생'); };
+// 자동 재생: 브라우저가 막으면, 방문자가 처음 화면을 누르는 순간 재생
+const firstTouch = e => { if (!bgmStarted && !e.target.closest('#bgm-btn')) bgm?.playVideo?.(); };
+['pointerdown', 'keydown'].forEach(t => addEventListener(t, firstTouch, true));
 window.onYouTubeIframeAPIReady = () => {
   bgm = new YT.Player('bgm', {
     host: 'https://www.youtube-nocookie.com', width: 200, height: 200, videoId: BGM_ID,
-    playerVars: { loop: 1, playlist: BGM_ID, controls: 0, playsinline: 1 },
-    events: { onStateChange: e => setBgmBtn(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) },
+    playerVars: { start: BGM_START, autoplay: 1, controls: 0, playsinline: 1 },
+    events: {
+      onReady: () => bgm.playVideo(),
+      onStateChange: e => {
+        const S = YT.PlayerState;
+        if (e.data === S.PLAYING) {
+          bgmStarted = true;
+          ['pointerdown', 'keydown'].forEach(t => removeEventListener(t, firstTouch, true));
+        }
+        if (e.data === S.ENDED) { bgm.seekTo(BGM_START); bgm.playVideo(); return; }
+        setBgmBtn(e.data === S.PLAYING || e.data === S.BUFFERING);
+      },
+    },
   });
 };
 // 휴대폰은 '누른 그 순간'에 재생해야 해서 플레이어를 미리 불러 둠
@@ -401,6 +417,15 @@ if (new URLSearchParams(location.search).has('edit')) {
     '</div>';
   document.body.append(bar);
   const tip = bar.querySelector('#tip');
+
+  // 이 페이지를 열 때의 사이트 버전 기억 → 저장할 때 그사이 바뀌었으면 덮어쓰지 않음
+  let loadedSha = null;
+  (async () => {
+    let gh = null; try { gh = JSON.parse(localStorage.getItem('saerok-gh') || 'null'); } catch {}
+    if (!gh) return;
+    const r = await fetch(`https://api.github.com/repos/${gh.repo}/contents/${gh.path}`, { headers: { Authorization: `Bearer ${gh.token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (r.ok) loadedSha = (await r.json()).sha;
+  })();
 
   // 입력창: 브라우저 prompt() 대신 편집 막대 안에 직접 띄움 (prompt를 막는 브라우저가 있음)
   const ask = (label, value = '', secret = false) => new Promise(done => {
@@ -565,8 +590,13 @@ if (new URLSearchParams(location.search).has('edit')) {
     tip.textContent = '사이트에 저장하는 중…';
     const url = `https://api.github.com/repos/${gh.repo}/contents/${gh.path}`;
     const headers = { Authorization: `Bearer ${gh.token}`, Accept: 'application/vnd.github+json' };
-    const cur = await fetch(url, { headers }).then(r => r.ok ? r.json() : {});
+    const cur = await fetch(url, { headers, cache: 'no-store' }).then(r => r.ok ? r.json() : {});
+    if (loadedSha && cur.sha && cur.sha !== loadedSha) {
+      tip.textContent = '이 창을 연 뒤에 사이트가 바뀌었어요 · 새로고침하고 다시 고쳐 주세요 (저장 안 됨)';
+      return;
+    }
     const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message: 'edit', content: toB64(enc.encode(html)), sha: cur.sha }) });
+    if (res.ok) loadedSha = (await res.json()).content.sha;
     tip.textContent = res.ok ? '저장됨 · 1~2분 뒤 사이트에 반영돼요' : `저장 실패 (${res.status}) · GitHub 연결을 확인해 주세요`;
   };
 
