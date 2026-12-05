@@ -178,10 +178,10 @@
   .editing.move .label > .edit-block { cursor: move; user-select: none; touch-action: none; }
   #editbar .ask { display: flex; gap: 6px; width: min(90vw, 420px); }
   #editbar .ask input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; }
-  #lockbox { display: none; flex-direction: column; gap: 6px; width: min(90vw, 420px); }
-  #lockbox.open { display: flex; }
-  #lockbox textarea { font: 13px/1.5 system-ui, sans-serif; height: 30vh; padding: 8px; border: 1px solid #ccd5bf; border-radius: 8px; }
-  #lockbox input { font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; }
+  .editpanel { display: none; flex-direction: column; gap: 6px; width: min(90vw, 420px); }
+  .editpanel.open { display: flex; }
+  .editpanel textarea { font: 13px/1.5 system-ui, sans-serif; height: 30vh; padding: 8px; border: 1px solid #ccd5bf; border-radius: 8px; }
+  .editpanel input { font: inherit; padding: 6px 10px; border: 1px solid #ccd5bf; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -406,8 +406,12 @@ if (new URLSearchParams(location.search).has('edit')) {
   bar.innerHTML =
     '<button data-m="move">이동·크기</button><button data-m="text">글씨 수정</button>' +
     '<button id="rimtxt">테두리 문구</button><button id="rimminus">테두리 −</button><button id="rimplus">테두리 +</button>' +
-    '<button id="lockbtn">프롬프트 잠금</button><button id="ghbtn">GitHub 연결</button><button id="save">저장</button><span id="tip"></span>' +
-    '<div id="lockbox">' +
+    '<button id="listbtn">리스트 편집</button><button id="lockbtn">프롬프트 잠금</button><button id="ghbtn">GitHub 연결</button><button id="save">저장</button><span id="tip"></span>' +
+    '<div id="listbox" class="editpanel">' +
+    '<textarea id="list-text" placeholder="한 줄에 하나씩:  @아이디 | 이름 이름"></textarea>' +
+    '<div><button id="list-do">리스트에 적용</button> <span id="list-msg">한 줄 = 한 칸 · | 왼쪽은 아이디, 오른쪽은 이름 · 칸 안에서 줄바꿈은 / · 순서는 자동 정렬</span></div>' +
+    '</div>' +
+    '<div id="lockbox" class="editpanel">' +
     '<textarea id="lock-text" placeholder="프롬프트 내용 (저장 파일엔 암호화된 글자만 들어가요)"></textarea>' +
     '<input type="password" id="lock-pw" placeholder="암호" autocomplete="new-password">' +
     '<div><button id="lock-load">기존 내용 불러오기</button> <button id="lock-do">잠그기</button> <span id="lock-msg"></span></div>' +
@@ -501,6 +505,39 @@ if (new URLSearchParams(location.search).has('edit')) {
   // 프롬프트 잠금: 평문은 이 창에만 있고, 파일엔 암호문만 저장됨
   const lockMsg = bar.querySelector('#lock-msg');
   bar.querySelector('#lockbtn').onclick = () => bar.querySelector('#lockbox').classList.toggle('open');
+
+  // 리스트 편집: 표 ↔ 글자 한 줄씩 (적용하면 아이디 알파벳 순으로 자동 정렬)
+  const listUl = document.querySelector('#list ul');
+  const listText = bar.querySelector('#list-text');
+  bar.querySelector('#listbtn').onclick = () => {
+    const box = bar.querySelector('#listbox');
+    if (!box.classList.contains('open')) {
+      listText.value = [...listUl.children].map(li => {
+        const h = li.querySelector('.h')?.textContent.trim() || '';
+        const c = li.cloneNode(true); c.querySelector('.h')?.remove();
+        c.querySelectorAll('br').forEach(br => br.replaceWith(' / '));
+        const names = c.textContent.replace(/\s*\/\s*$/, '').replace(/\s+/g, ' ').trim();
+        return h + ' | ' + names;
+      }).join('\n');
+    }
+    box.classList.toggle('open');
+  };
+  bar.querySelector('#list-do').onclick = () => {
+    const rows = listText.value.split('\n').map(l => l.trim()).filter(Boolean)
+      .sort((a, b) => a.replace(/^@/, '').localeCompare(b.replace(/^@/, ''), 'en', { sensitivity: 'base' }));
+    listUl.replaceChildren(...rows.map(l => {
+      const [h, ...rest] = l.split('|');
+      const li = document.createElement('li');
+      const sp = document.createElement('span'); sp.className = 'h'; sp.textContent = h.trim();
+      li.append(sp);
+      rest.join('|').split('/').forEach((part, i) => { if (i) li.append(document.createElement('br')); li.append(part.trim()); });
+      return li;
+    }));
+    listText.value = rows.join('\n');
+    bar.querySelector('#list-msg').textContent = rows.length + '칸 적용됨 · 저장을 눌러야 사이트에 반영돼요';
+    document.getElementById('list').open = true;
+    location.hash = '#about';
+  };
   bar.querySelector('#lock-load').onclick = async () => {
     if (!pData.textContent.trim()) { lockMsg.textContent = '잠긴 내용이 없어요'; return; }
     try { bar.querySelector('#lock-text').value = await unlockText(pData.textContent, bar.querySelector('#lock-pw').value); lockMsg.textContent = '불러옴'; }
